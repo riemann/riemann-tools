@@ -342,8 +342,7 @@ RSpec.describe Riemann::Tools::Health do
 
   describe '#linux_memory' do
     before do
-      allow(subject).to receive(:linux_zfs_arc_evictable_memory).and_return(0)
-      allow(subject).to receive(:`).and_return('')
+      allow(subject).to receive_messages(linux_zfs_arc_evictable_memory: 0, '`': '')
       allow(subject).to receive(:report_pct)
     end
 
