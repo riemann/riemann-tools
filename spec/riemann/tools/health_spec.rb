@@ -340,6 +340,49 @@ RSpec.describe Riemann::Tools::Health do
     end
   end
 
+  describe '#linux_memory' do
+    before do
+      allow(subject).to receive(:linux_zfs_arc_evictable_memory).and_return(0)
+      allow(subject).to receive(:`).and_return('')
+      allow(subject).to receive(:report_pct)
+    end
+
+    context 'when MemAvailable is reported' do
+      before do
+        allow(File).to receive(:read).with('/proc/meminfo').and_return(<<~OUTPUT)
+          MemTotal:        1048576 kB
+          MemFree:           65536 kB
+          MemAvailable:     393216 kB
+          Buffers:           65536 kB
+          Cached:           131072 kB
+          SReclaimable:     262144 kB
+        OUTPUT
+      end
+
+      it 'uses MemAvailable' do
+        subject.linux_memory
+        expect(subject).to have_received(:report_pct).with(:memory, 0.625, anything)
+      end
+    end
+
+    context 'when MemAvailable is not reported' do
+      before do
+        allow(File).to receive(:read).with('/proc/meminfo').and_return(<<~OUTPUT)
+          MemTotal:        1048576 kB
+          MemFree:           65536 kB
+          Buffers:           65536 kB
+          Cached:           131072 kB
+          SReclaimable:     262144 kB
+        OUTPUT
+      end
+
+      it 'counts SReclaimable as free memory' do
+        subject.linux_memory
+        expect(subject).to have_received(:report_pct).with(:memory, 0.5, anything)
+      end
+    end
+  end
+
   describe '#bsd_swap' do
     context 'with swap devices' do
       before do
