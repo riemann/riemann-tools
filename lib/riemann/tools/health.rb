@@ -218,7 +218,9 @@ module Riemann
           info[x[0]] = x[1].to_i
         end
 
-        free = m['MemFree'] + m['Buffers'] + m['Cached'] + linux_zfs_arc_evictable_memory
+        # MemAvailable is only available on Linux >= 3.14
+        free = m['MemAvailable'] || (m['MemFree'] + m['Buffers'] + m['Cached'])
+        free += linux_zfs_arc_evictable_memory
         total = m['MemTotal']
         fraction = 1 - (free.to_f / total)
 
