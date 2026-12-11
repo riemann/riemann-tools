@@ -218,14 +218,8 @@ module Riemann
           info[x[0]] = x[1].to_i
         end
 
-        # MemAvailable (Linux >= 3.14) is the kernel's own estimate of memory
-        # available without swapping, and includes reclaimable slab.  Fall
-        # back to adding SReclaimable on older kernels.
-        free = if m['MemAvailable']
-                 m['MemAvailable']
-               else
-                 m['MemFree'] + m['Buffers'] + m['Cached'] + m.fetch('SReclaimable', 0)
-               end
+        # MemAvailable is only available on Linux >= 3.14
+        free = m['MemAvailable'] || (m['MemFree'] + m['Buffers'] + m['Cached'])
         free += linux_zfs_arc_evictable_memory
         total = m['MemTotal']
         fraction = 1 - (free.to_f / total)

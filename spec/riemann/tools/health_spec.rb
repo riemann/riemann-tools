@@ -375,9 +375,9 @@ RSpec.describe Riemann::Tools::Health do
         OUTPUT
       end
 
-      it 'counts SReclaimable as free memory' do
+      it 'uses MemFree, Buffers and Cached' do
         subject.linux_memory
-        expect(subject).to have_received(:report_pct).with(:memory, 0.5, anything)
+        expect(subject).to have_received(:report_pct).with(:memory, 0.75, anything)
       end
     end
   end
