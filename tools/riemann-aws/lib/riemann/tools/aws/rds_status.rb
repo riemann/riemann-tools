@@ -34,7 +34,7 @@ module Riemann
         end
 
         def tick
-          time = Time.new
+          time = Time.now
           %w[DatabaseConnections FreeableMemory FreeStorageSpace NetworkReceiveThroughput
              NetworkTransmitThroughput ReadThroughput CPUUtilization].each do |metric|
             result = @cloudwatch.get_metric_statistics(
